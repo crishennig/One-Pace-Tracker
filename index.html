@@ -305,6 +305,96 @@
             font-size: 0.9rem;
             cursor: pointer;
         }
+
+        /* ---------- Abas ---------- */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px;
+            border-radius: 7px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab-btn.active { background: var(--accent); color: #000; }
+        .tab-panel[hidden] { display: none; }
+
+        /* ---------- Linha do tempo ---------- */
+        .tl-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .tl-card h2 { margin: 0 0 4px; font-size: 1.15rem; }
+        .tl-sub { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 14px; }
+        .tl-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+        .seg button {
+            background: var(--bg-color); color: var(--text-muted); border: none;
+            padding: 7px 12px; font-size: 0.85rem; cursor: pointer;
+        }
+        .seg button + button { border-left: 1px solid var(--border); }
+        .seg button.active { background: var(--header-bg); color: var(--accent); font-weight: 600; }
+        .tl-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .tl-summary div { background: var(--bg-color); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+        .tl-summary small { display: block; color: var(--text-muted); font-size: 0.75rem; }
+        .tl-summary b { color: var(--text-main); font-size: 1rem; }
+
+        .chart-scroll { overflow-x: auto; padding-bottom: 4px; }
+        .bar-chart {
+            display: flex; align-items: flex-end; gap: 4px;
+            height: 200px; min-width: 100%;
+            border-bottom: 1px solid var(--border);
+            padding-top: 18px;
+        }
+        .bar-col {
+            flex: 1 0 14px; max-width: 48px;
+            display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+            height: 100%; cursor: pointer; position: relative;
+        }
+        .bar {
+            width: 100%; background: var(--accent); border-radius: 4px 4px 0 0;
+            min-height: 0; transition: background 0.15s;
+        }
+        .bar-col:hover .bar, .bar-col.selected .bar { background: var(--accent-hover); }
+        .bar-col.selected .bar { outline: 2px solid var(--text-main); outline-offset: 1px; }
+        .bar-value { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 3px; white-space: nowrap; }
+        .bar-labels { display: flex; gap: 4px; min-width: 100%; margin-top: 4px; }
+        .bar-labels span {
+            flex: 1 0 14px; max-width: 48px; text-align: center;
+            font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: visible;
+        }
+        .bar-detail {
+            margin-top: 14px; background: var(--bg-color); border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;
+        }
+        .bar-detail ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-muted); }
+        .bar-detail li { margin: 2px 0; }
+        .tl-empty { color: var(--text-muted); text-align: center; padding: 30px 10px; }
+        .tl-note { color: var(--text-muted); font-size: 0.8rem; margin-top: 12px; }
+
+        .arc-row { margin-bottom: 12px; }
+        .arc-row-head { display: flex; justify-content: space-between; gap: 10px; font-size: 0.85rem; margin-bottom: 4px; }
+        .arc-row-head span:last-child { color: var(--text-muted); white-space: nowrap; }
+        .arc-track { position: relative; height: 10px; background: var(--bg-color); border-radius: 5px; border: 1px solid var(--border); }
+        .arc-span { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--success); min-width: 6px; }
+        .arc-span.ongoing { background: var(--accent); }
+        .arc-axis { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.72rem; margin-bottom: 10px; }
+        .arc-legend { display: flex; gap: 14px; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
+        .arc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
     </style>
 </head>
 <body>
@@ -336,6 +426,12 @@
             </div>
         </div>
 
+        <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="episodes" role="tab">Episódios</button>
+            <button class="tab-btn" data-tab="timeline" role="tab">Linha do tempo</button>
+        </div>
+
+        <div class="tab-panel" id="panel-episodes">
         <div class="actions-panel">
             <input type="text" id="search-input" class="search-input" placeholder="Buscar saga, arco ou episódio...">
             <div class="actions-group">
@@ -348,6 +444,35 @@
         </div>
 
         <div id="tracker-app"></div>
+        </div>
+
+        <div class="tab-panel" id="panel-timeline" hidden>
+            <div class="tl-card">
+                <h2>Episódios assistidos</h2>
+                <p class="tl-sub">Toque numa barra para ver os episódios do período.</p>
+                <div class="tl-controls">
+                    <div class="seg" id="tl-period">
+                        <button data-v="day">Dia</button>
+                        <button data-v="week" class="active">Semana</button>
+                        <button data-v="month">Mês</button>
+                    </div>
+                    <div class="seg" id="tl-metric">
+                        <button data-v="eps" class="active">Episódios</button>
+                        <button data-v="hours">Horas</button>
+                    </div>
+                </div>
+                <div class="tl-summary" id="tl-summary"></div>
+                <div id="tl-chart"></div>
+                <div id="tl-detail"></div>
+                <div class="tl-note" id="tl-undated"></div>
+            </div>
+
+            <div class="tl-card">
+                <h2>Arcos</h2>
+                <p class="tl-sub">Do primeiro ao último episódio assistido de cada arco.</p>
+                <div id="tl-arcs"></div>
+            </div>
+        </div>
     </div>
 
     <script src="data.js"></script>
@@ -473,6 +598,7 @@
                 document.getElementById("remaining-time").textContent = secondsToTime(remainingSec);
                 document.getElementById("progress-percentage").textContent = `${percent}% (${watchedEpCount}/${totalEpCount} eps)`;
                 document.getElementById("progress-bar").style.width = `${percent}%`;
+                if (typeof activeTab !== "undefined" && activeTab === "timeline") renderTimeline();
             }
 
             function renderApp() {
@@ -821,6 +947,209 @@
                 a.click();
                 document.body.removeChild(a);
             });
+
+
+            // ================= Linha do tempo =================
+            let activeTab = "episodes";
+            let tlPeriod = "week";
+            let tlMetric = "eps";
+            let tlSelected = null;
+
+            const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+            const pad2 = n => String(n).padStart(2, "0");
+            const ddmm = d => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+            const ddmmyy = d => `${ddmm(d)}/${d.getFullYear()}`;
+
+            function parseTimestamp(ts) {
+                // Formato salvo pelo app: "DD/MM/AAAA HH:MM" (hora opcional)
+                if (!ts) return null;
+                const m = String(ts).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+                if (!m) return null;
+                return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+            }
+
+            function fmtHours(sec) {
+                const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+                return h ? `${h}h${pad2(m)}` : `${m}min`;
+            }
+
+            function bucketStart(d, period) {
+                const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                if (period === "week") x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // segunda-feira
+                if (period === "month") x.setDate(1);
+                return x;
+            }
+            function nextBucket(d, period) {
+                const x = new Date(d);
+                if (period === "day") x.setDate(x.getDate() + 1);
+                else if (period === "week") x.setDate(x.getDate() + 7);
+                else x.setMonth(x.getMonth() + 1);
+                return x;
+            }
+            function bucketLabel(d, period) {
+                if (period === "month") return `${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`;
+                return ddmm(d);
+            }
+            function bucketTitle(d, period) {
+                if (period === "day") return ddmmyy(d);
+                if (period === "week") { const e = new Date(d); e.setDate(e.getDate() + 6); return `Semana de ${ddmm(d)} a ${ddmmyy(e)}`; }
+                return `${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+            }
+
+            function collectWatched() {
+                const dated = [], undated = [];
+                arcsData.forEach(saga => (saga.arcs || []).forEach(arc => {
+                    (arc.episodes || []).forEach((ep, idx) => {
+                        const rec = watchedData[ep];
+                        if (!rec || !rec.watched) return;
+                        const item = { ep, arc: arc.name, idx, sec: timeToSeconds(getEpisodeDuration(ep)), date: parseTimestamp(rec.timestamp) };
+                        (item.date ? dated : undated).push(item);
+                    });
+                }));
+                dated.sort((a, b) => a.date - b.date);
+                return { dated, undated };
+            }
+
+            function renderTimeline() {
+                if (typeof arcsData === "undefined") return;
+                const { dated, undated } = collectWatched();
+                const chartEl = document.getElementById("tl-chart");
+                const summaryEl = document.getElementById("tl-summary");
+                const detailEl = document.getElementById("tl-detail");
+
+                document.getElementById("tl-undated").textContent = undated.length
+                    ? `${undated.length} episódio(s) assistido(s) sem data (marcados pelo arco inteiro) não aparecem no gráfico.`
+                    : "";
+
+                if (!dated.length) {
+                    summaryEl.innerHTML = "";
+                    detailEl.innerHTML = "";
+                    chartEl.innerHTML = `<div class="tl-empty">Nenhum episódio com data ainda. Marque episódios na aba Episódios para montar a linha do tempo.</div>`;
+                    renderArcTimeline(dated);
+                    return;
+                }
+
+                // Agrupa por período, incluindo períodos vazios até hoje
+                const buckets = new Map();
+                let cur = bucketStart(dated[0].date, tlPeriod);
+                const last = bucketStart(new Date(), tlPeriod);
+                while (cur <= last) { buckets.set(cur.getTime(), { start: new Date(cur), items: [] }); cur = nextBucket(cur, tlPeriod); }
+                dated.forEach(it => {
+                    const k = bucketStart(it.date, tlPeriod).getTime();
+                    if (!buckets.has(k)) buckets.set(k, { start: new Date(k), items: [] });
+                    buckets.get(k).items.push(it);
+                });
+                const list = [...buckets.values()].sort((a, b) => a.start - b.start);
+                const val = b => tlMetric === "eps" ? b.items.length : b.items.reduce((s, i) => s + i.sec, 0);
+                const fmtVal = v => tlMetric === "eps" ? String(v) : fmtHours(v);
+                const max = Math.max(1, ...list.map(val));
+
+                // Resumo
+                const days = new Set(dated.map(i => ddmmyy(i.date)));
+                const totalSec = dated.reduce((s, i) => s + i.sec, 0);
+                const best = list.reduce((a, b) => val(b) > val(a) ? b : a, list[0]);
+                const activeBuckets = list.filter(b => b.items.length).length;
+                const perName = { day: "dia ativo", week: "semana ativa", month: "mês ativo" }[tlPeriod];
+                summaryEl.innerHTML = `
+                    <div><small>Dias assistindo</small><b>${days.size}</b></div>
+                    <div><small>Média por ${perName}</small><b>${tlMetric === "eps" ? (dated.length / activeBuckets).toFixed(1).replace(".", ",") + " eps" : fmtHours(Math.round(totalSec / activeBuckets))}</b></div>
+                    <div><small>Melhor período</small><b>${fmtVal(val(best))}</b> <small>${bucketTitle(best.start, tlPeriod).replace("Semana de ", "")}</small></div>
+                    <div><small>Desde</small><b>${ddmmyy(dated[0].date)}</b></div>`;
+
+                // Gráfico de barras
+                const cols = list.map((b, i) => {
+                    const v = val(b);
+                    const h = Math.round((v / max) * 100);
+                    const sel = tlSelected === b.start.getTime() ? " selected" : "";
+                    return `<div class="bar-col${sel}" data-i="${i}" title="${bucketTitle(b.start, tlPeriod)}: ${fmtVal(v)}">
+                        ${v && list.length <= 20 ? `<span class="bar-value">${fmtVal(v)}</span>` : ""}
+                        <div class="bar" style="height:${h}%"></div></div>`;
+                }).join("");
+                // Rótulos: mostra no máximo ~12, para não embolar
+                const step = Math.max(1, Math.ceil(list.length / 12));
+                const labels = list.map((b, i) => `<span>${i % step === 0 || i === list.length - 1 ? bucketLabel(b.start, tlPeriod) : ""}</span>`).join("");
+                const minW = list.length * 18;
+                chartEl.innerHTML = `<div class="chart-scroll"><div style="min-width:${minW}px">
+                    <div class="bar-chart">${cols}</div><div class="bar-labels">${labels}</div></div></div>`;
+                const scroller = chartEl.querySelector(".chart-scroll");
+                // Rola até o último período com episódios
+                const cols2 = chartEl.querySelectorAll(".bar-col");
+                let lastIdx = list.length - 1; while (lastIdx > 0 && !list[lastIdx].items.length) lastIdx--;
+                const lastCol = cols2[lastIdx];
+                scroller.scrollLeft = lastCol ? Math.max(0, lastCol.offsetLeft + lastCol.offsetWidth - scroller.clientWidth + 40) : scroller.scrollWidth;
+
+                function showDetail(b) {
+                    if (!b || !b.items.length) { detailEl.innerHTML = ""; return; }
+                    const sec = b.items.reduce((s, i) => s + i.sec, 0);
+                    const rows = b.items.map(i => {
+                        const hora = tlPeriod === "day" ? `${pad2(i.date.getHours())}:${pad2(i.date.getMinutes())}` : ddmm(i.date);
+                        return `<li>${hora} · ${i.ep}</li>`;
+                    }).join("");
+                    detailEl.innerHTML = `<div class="bar-detail"><b>${bucketTitle(b.start, tlPeriod)}</b> · ${b.items.length} ep(s) · ${fmtHours(sec)}<ul>${rows}</ul></div>`;
+                }
+                chartEl.querySelectorAll(".bar-col").forEach(col => col.addEventListener("click", () => {
+                    const b = list[+col.dataset.i];
+                    tlSelected = b.start.getTime();
+                    chartEl.querySelectorAll(".bar-col").forEach(c => c.classList.toggle("selected", c === col));
+                    showDetail(b);
+                }));
+                showDetail(list.find(b => b.start.getTime() === tlSelected));
+
+                renderArcTimeline(dated);
+            }
+
+            function renderArcTimeline(dated) {
+                const el = document.getElementById("tl-arcs");
+                const arcs = [];
+                arcsData.forEach(saga => (saga.arcs || []).forEach(arc => {
+                    const its = dated.filter(i => i.arc === arc.name);
+                    if (!its.length) return;
+                    const watchedCount = arc.episodes.filter(ep => watchedData[ep] && watchedData[ep].watched).length;
+                    arcs.push({
+                        name: arc.name, saga: saga.saga,
+                        start: its[0].date, end: its[its.length - 1].date,
+                        watched: watchedCount, total: arc.episodes.length
+                    });
+                }));
+                if (!arcs.length) { el.innerHTML = `<div class="tl-empty">Os arcos aparecem aqui assim que houver episódios com data.</div>`; return; }
+
+                const t0 = Math.min(...arcs.map(a => a.start));
+                const t1 = Math.max(Date.now(), ...arcs.map(a => a.end));
+                const span = Math.max(1, t1 - t0);
+                const pct = t => ((t - t0) / span) * 100;
+                const dias = (a, b) => Math.max(1, Math.round((b - a) / 86400000) + 1);
+
+                el.innerHTML = `
+                    <div class="arc-legend"><span><i style="background:var(--success)"></i>Concluído</span><span><i style="background:var(--accent)"></i>Em andamento</span></div>
+                    <div class="arc-axis"><span>${ddmmyy(new Date(t0))}</span><span>hoje</span></div>
+                    ${arcs.map(a => {
+                        const done = a.watched >= a.total;
+                        const left = pct(a.start), width = Math.max(pct(a.end) - left, 0.8);
+                        const periodo = a.start.toDateString() === a.end.toDateString()
+                            ? ddmmyy(a.start) : `${ddmm(a.start)} → ${ddmmyy(a.end)}`;
+                        return `<div class="arc-row" title="${a.saga}">
+                            <div class="arc-row-head"><span>${a.name}</span><span>${periodo} · ${dias(a.start, a.end)} dia(s) · ${a.watched}/${a.total}</span></div>
+                            <div class="arc-track"><div class="arc-span${done ? "" : " ongoing"}" style="left:${left}%;width:${width}%"></div></div>
+                        </div>`;
+                    }).join("")}`;
+            }
+
+            // Abas
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+                activeTab = btn.dataset.tab;
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+                document.getElementById("panel-episodes").hidden = activeTab !== "episodes";
+                document.getElementById("panel-timeline").hidden = activeTab !== "timeline";
+                if (activeTab === "timeline") renderTimeline();
+            }));
+            [["tl-period", v => { tlPeriod = v; tlSelected = null; }], ["tl-metric", v => { tlMetric = v; }]].forEach(([id, set]) => {
+                document.querySelectorAll(`#${id} button`).forEach(btn => btn.addEventListener("click", () => {
+                    set(btn.dataset.v);
+                    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle("active", b === btn));
+                    renderTimeline();
+                }));
+            });
+            // ================= fim da linha do tempo =================
 
             updateStats();
             renderApp();
